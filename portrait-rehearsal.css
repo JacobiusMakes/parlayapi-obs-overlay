@@ -1,0 +1,44 @@
+/* Keep the ticker inside a 9:16 composition when the preview window is wider. */
+:root { --unit: min(1vw, 0.5625vh); }
+#bar {
+  left: calc(50% - 45 * var(--unit));
+  top: 56%;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: calc(72 * var(--unit));
+  height: auto;
+  display: grid;
+  gap: calc(1.8 * var(--unit));
+  padding: calc(2.6 * var(--unit)) calc(3.1 * var(--unit));
+  background: var(--pill-bg);
+  border-left: calc(0.8 * var(--unit)) solid var(--tag-text);
+  border-radius: calc(1.6 * var(--unit));
+}
+#brand, #attrib {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+}
+#brand .title { font-size: calc(2.9 * var(--unit)); gap: var(--unit); }
+#livedot { width: var(--unit); height: var(--unit); }
+#sporttag { display: none; } /* The footer labels the fictional data throughout. */
+#stage { height: calc(28 * var(--unit)); }
+.card {
+  display: grid;
+  align-content: center;
+  justify-content: stretch;
+  gap: calc(1.7 * var(--unit));
+  white-space: normal;
+}
+.teams { font-size: calc(4.15 * var(--unit)); line-height: 1.1; overflow: visible; }
+.meta, .side .book, #attrib .src, #attrib .note { font-size: calc(3.05 * var(--unit)); }
+.meta, .side .book { line-height: 1.25; }
+.prices { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--unit)); }
+.side .odds { font-size: calc(5.7 * var(--unit)); line-height: 1.1; }
+#attrib { border-top: 1px solid var(--pill-border); padding-top: calc(1.1 * var(--unit)); }
+#attrib .note { color: var(--text-main); }
+@media (prefers-reduced-motion: reduce) {
+  #bar, .card { transition: none; }
+}

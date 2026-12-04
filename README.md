@@ -12,6 +12,12 @@ A single-file OBS browser source for rehearsing a sports broadcast and previewin
 
 The downloadable rehearsal file works without an internet connection or account. To build it yourself, run `python3 build_rehearsal.py rehearsal.html` from this repository.
 
+## Rehearse a vertical sports clip
+
+Set up a **1080 × 1920** browser source with the [portrait rehearsal file](https://github.com/JacobiusMakes/parlayapi-obs-overlay/releases/download/portrait-rehearsal-v1/portrait-rehearsal.html). The Owls and Foxes appear left of the reaction buttons, with the bottom of the frame free for captions. Check your app’s actual player preview with captions and controls showing before airing or posting.
+
+The same three fictional matchups rotate every eight seconds. The file works offline. To build it locally, run `python3 build_rehearsal.py --portrait portrait-rehearsal.html`.
+
 ## Set up the feed preview
 
 1. [Download the feed preview](https://github.com/JacobiusMakes/parlayapi-obs-overlay/raw/refs/heads/main/overlay.html) and save it as `overlay.html` on your machine.

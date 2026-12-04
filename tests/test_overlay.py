@@ -44,6 +44,48 @@ class OverlayTest(unittest.TestCase):
                 self.page.clock.fast_forward(120000)
             self.assertEqual(requests, [])
 
+    def test_portrait_rehearsal_clears_the_social_controls(self):
+        sizes = [(1080, 1920), (720, 1280), (390, 844), (360, 640)]
+        requests = []
+        self.page.on("request", lambda req: requests.append(req.url))
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp, "portrait.html")
+            subprocess.run([sys.executable, ROOT / "build_rehearsal.py", "--portrait", output], check=True)
+            self.page.emulate_media(reduced_motion="reduce")
+            for width, height in sizes:
+                with self.subTest(width=width, height=height):
+                    self.page.set_viewport_size({"width": width, "height": height})
+                    self.page.goto(output.as_uri() + "?mode=preview")
+                    for i, team in enumerate(["Harbor Owls", "Cedar Kites", "Ridge Comets"]):
+                        if i:
+                            self.page.clock.fast_forward(8000)
+                        card = self.page.locator(".card.on")
+                        expect(card.locator(".teams")).to_contain_text(team)
+                        expect(card.locator(".side")).to_have_count(2)
+                        expect(self.page.locator(".note")).to_have_text("Fictional teams and prices")
+                        bounds = self.page.locator("#bar").evaluate("""bar => {
+                            const card = bar.querySelector('.card.on');
+                            const stage = bar.querySelector('#stage').getBoundingClientRect();
+                            const labels = [bar.querySelector('.title'), bar.querySelector('.src'),
+                                bar.querySelector('.note'), ...card.querySelectorAll('.teams,.meta,.odds,.book')];
+                            return labels.flatMap(label => {
+                                const range = document.createRange();
+                                range.selectNodeContents(label);
+                                return [...range.getClientRects()].map(r => ({
+                                    left:r.left, right:r.right, top:r.top, bottom:r.bottom,
+                                    inStage: !card.contains(label) || (r.top >= stage.top && r.bottom <= stage.bottom)
+                                }));
+                            });
+                        }""")
+                        self.assertTrue(bounds)
+                        for rect in bounds:
+                            self.assertTrue(rect["inStage"], rect)
+                            self.assertGreaterEqual(rect["left"], width * 0.05)
+                            self.assertLessEqual(rect["right"], width * 0.78)
+                            self.assertGreaterEqual(rect["top"], height * 0.30)
+                            self.assertLessEqual(rect["bottom"], height * 0.72)
+        self.assertFalse([url for url in requests if url.startswith(("http:", "https:"))])
+
     def test_failed_empty_and_recovered_snapshots(self):
         replies = iter([{"games": [GAME]}, None, {}, {"games": []}, {"games": [GAME]}])
         def send(route):
