@@ -14,7 +14,7 @@ The downloadable rehearsal file works without an internet connection or account.
 
 ## Rehearse a basketball scoring correction
 
-Valley trails by one, scores a basket, then gains an extra point after review. [Download the five-cue scorebug and follow the operator sheet](SCORE-REVIEW.md). Advance the play yourself in OBS with **Interact**. The transparent file works in landscape or portrait and keeps the two-point call on screen until the review changes it.
+Valley trails by one, scores a basket, then gains an extra point after review. [Download the five-cue scorebug and follow the operator sheet](SCORE-REVIEW.md). Advance the play yourself in OBS with **Interact**, or [play a 15-second timed rehearsal](SCORE-REVIEW.md#play-the-timed-rehearsal-in-obs) as a Media Source. The transparent file works in landscape or portrait and keeps the two-point call on screen until the review changes it.
 
 ## Rehearse a vertical sports clip
 
