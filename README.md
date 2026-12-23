@@ -1,5 +1,13 @@
 # parlayapi-obs-overlay
 
+**ParlayAPI account:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)).
+
+**First command**, from a clone, no key needed (fictional matchups):
+
+```sh
+python3 build_rehearsal.py rehearsal.html
+```
+
 A single-file OBS browser source for rehearsing a sports broadcast and previewing a moneyline ticker. The rehearsal file rotates three fictional matchups locally. The feed preview requests available lines from ParlayAPI.
 
 ![Rehearsal ticker showing a fictional matchup between the Harbor Owls and Valley Foxes, with sample prices clearly labeled](docs/rehearsal.png)
@@ -71,4 +79,4 @@ MIT. See [LICENSE](LICENSE).
 
 ---
 
-Part of the [ParlayAPI](https://parlay-api.com) ecosystem: a real-time sports odds API with a free tier of 1,000 credits per month, no card required. Explore all the tools at [github.com/JacobiusMakes](https://github.com/JacobiusMakes).
+Part of the [ParlayAPI](https://parlay-api.com) ecosystem: a sports odds API with a free tier of 1,000 credits per month, no card required. Explore all the tools at [github.com/JacobiusMakes](https://github.com/JacobiusMakes).
