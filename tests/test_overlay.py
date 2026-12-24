@@ -89,7 +89,7 @@ class OverlayTest(unittest.TestCase):
     def test_failed_empty_and_recovered_snapshots(self):
         replies = iter([{"games": [GAME]}, None, {}, {"games": []}, {"games": [GAME]}])
         def send(route):
-            self.assertTrue(route.request.url.endswith("/live/api/command_center?sport=nba"))
+            self.assertTrue(route.request.url.endswith("/live/api/command_center?limit=10&sport=nba"))
             data = next(replies)
             if data is None:
                 route.abort()
@@ -113,6 +113,39 @@ class OverlayTest(unittest.TestCase):
         self.page.clock.fast_forward(60000)
         expect(note).to_have_text("Public preview")
         expect(card).to_contain_text("Test Home")
+
+    def test_labels_are_readable_on_air(self):
+        game = {"away_team": "Ohio Bobcats", "home_team": "North Dakota State Bison (FBS)",
+                "commence_time": "2027-01-02T21:30:00Z", "book_count": 2,
+                "best_away": {"price": 320, "bookmaker": "thescore_bet"},
+                "best_home": {"price": -395, "bookmaker": "some_new_book"}}
+        def send(route):
+            self.assertTrue(route.request.url.endswith("?limit=15&sport=ncaaf"))
+            route.fulfill(json={"sport": "americanfootball_ncaaf", "games": [game]},
+                          headers={"Access-Control-Allow-Origin": "*"})
+        self.page.route("https://**/*", send)
+        self.page.clock.set_system_time("2026-12-24T12:00:00Z")
+        self.page.goto((ROOT / "overlay.html").as_uri() + "?sport=ncaaf&max=15")
+        card = self.page.locator(".card.on")
+        expect(card).to_contain_text("theScore Bet")
+        expect(card).to_contain_text("Some new book")
+        expect(card).to_contain_text("Bison best:")
+        expect(card.locator(".meta")).to_contain_text("Jan")
+        expect(self.page.locator("#sporttag")).to_have_text("NCAAF")
+
+    def test_empty_and_unknown_sport_say_why(self):
+        def send(route):
+            headers = {"Access-Control-Allow-Origin": "*"}
+            if route.request.url.endswith("sport=nfll"):
+                route.fulfill(status=400, json={"error": "Invalid sport key"}, headers=headers)
+            else:
+                route.fulfill(json={"sport": "baseball_mlb", "games": []}, headers=headers)
+        self.page.route("https://**/*", send)
+        empty = self.page.locator("#empty")
+        self.page.goto((ROOT / "overlay.html").as_uri() + "?sport=mlb")
+        expect(empty).to_have_text("No MLB lines right now")
+        self.page.goto((ROOT / "overlay.html").as_uri() + "?sport=nfll")
+        expect(empty).to_have_text("Unknown sport in the URL. Check ?sport=")
 
 
 if __name__ == "__main__":

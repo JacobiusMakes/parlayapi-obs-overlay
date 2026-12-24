@@ -2,11 +2,15 @@
 
 **ParlayAPI account:** Free 1,000 credits a month, no card. Starter is $5 a month for 20,000 credits ([all plans](https://parlay-api.com/pricing)).
 
-**First command**, from a clone, no key needed (fictional matchups):
+**First command**, no key needed (fictional matchups):
 
 ```sh
+git clone https://github.com/JacobiusMakes/parlayapi-obs-overlay.git
+cd parlayapi-obs-overlay
 python3 build_rehearsal.py rehearsal.html
 ```
+
+On Windows, type `py` instead of `python3`. Open `rehearsal.html` in a browser to see it. For real lines, open `overlay.html` from the same folder, or follow [Set up the feed preview](#set-up-the-feed-preview).
 
 A single-file OBS browser source for rehearsing a sports broadcast and previewing a moneyline ticker. The rehearsal file rotates three fictional matchups locally. The feed preview requests available lines from ParlayAPI.
 
@@ -32,7 +36,7 @@ The same three fictional matchups rotate every eight seconds. The file works off
 
 ## Set up the feed preview
 
-1. [Download the feed preview](https://github.com/JacobiusMakes/parlayapi-obs-overlay/raw/refs/heads/main/overlay.html) and save it as `overlay.html` on your machine.
+1. [Download the feed preview](https://github.com/JacobiusMakes/parlayapi-obs-overlay/raw/refs/heads/main/overlay.html) and save it as `overlay.html` on your machine (right-click the link and save it, or use the copy in your clone).
 2. In OBS: Sources, click +, choose Browser.
 3. Leave "Local file" unchecked and put a `file:///` URL in the URL field so you can pass options:
    - Windows: `file:///C:/overlays/overlay.html?sport=nfl&theme=dark`
@@ -63,7 +67,14 @@ On purpose. An API key pasted into an OBS browser source URL is visible in your 
 
 ## What the feed preview shows
 
-The preview requests the public board once per minute and shows the prices and bookmakers in its response. Coverage varies. A successful empty response clears the ticker. If a refresh fails while prices are on screen, the ticker labels them **Cached · refresh failed** until a later successful response.
+The preview requests the public board once per minute and shows the prices and bookmakers in its response. These are moneylines (who wins) only, from prices seen in the last five minutes. Games with the widest price difference between books come first, so without a `sport` a game next week can show before one tonight. Coverage varies.
+
+| On screen | Meaning |
+| --- | --- |
+| **No NBA lines right now** (or your sport) | The feed answered with no games: the sport is out of season or nothing is priced at the moment. |
+| **Unknown sport in the URL** | Check the spelling of `?sport=`. |
+| **Feed unavailable** | The request failed. The overlay tries again every minute. |
+| **Cached · refresh failed** | The last refresh failed and the prices on screen are older. The label clears after a successful refresh. |
 
 Before displaying API-derived prices in a public broadcast, confirm the data-use permissions for your production. To plan for a particular sport, market and refresh interval, use the [ParlayAPI evaluation lab](https://parlay-api.com/tools/evaluation-lab?utm_source=github&utm_medium=broadcast_tool&utm_campaign=obs_scene_rehearsal).
 
@@ -72,6 +83,19 @@ Before displaying API-derived prices in a public broadcast, confirm the data-use
 - Requires OBS 28 or newer (the built-in browser is modern Chromium). Older OBS versions with CEF from 2020 or earlier should also work but are untested.
 - The feed preview requests `parlay-api.com/live/api/command_center` at startup and once per minute while open. Rehearsal mode makes zero network requests.
 - Responsible gambling: this shows odds data, not betting advice. 21+, where legal.
+
+## Run the tests
+
+You need Python 3 and ffmpeg. All feed responses in the tests are fixtures.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install playwright
+.venv/bin/python -m playwright install --only-shell chromium
+.venv/bin/python -m unittest discover -s tests
+```
+
+To use an installed Google Chrome, skip the third line and put `CHROMIUM_CHANNEL=chrome` before the last one.
 
 ## License
 
